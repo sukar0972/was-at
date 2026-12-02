@@ -1,12 +1,13 @@
 'use client';
 
+import { BrandMark } from '@/components/BrandMark';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
 import { useTheme } from '@/lib/useTheme';
 import {
-  MapPinIcon, Squares2X2Icon, UserCircleIcon, UsersIcon, ArrowRightStartOnRectangleIcon,
+  Squares2X2Icon, UserCircleIcon, UsersIcon, ArrowRightStartOnRectangleIcon,
   MoonIcon, SunIcon, Bars3Icon, EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline';
 
@@ -68,7 +69,7 @@ export function Layout({ children }) {
       <aside className={`vt-sidebar border-end d-flex flex-column ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Sidebar">
         <div className="p-2">
           <Link href="/dashboard" className="d-flex align-items-center gap-2 px-2 py-2 text-decoration-none text-body">
-            <span className="vt-brand-mark"><MapPinIcon className="vt-i" /></span>
+            <BrandMark />
             {!compact && <span className="fw-semibold">was-at</span>}
           </Link>
         </div>

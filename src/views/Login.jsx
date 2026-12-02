@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '@/components/BrandMark';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -7,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchSignupInfo } from '@/lib/client';
 import { useAuth } from '@/lib/AuthContext';
 import { ThemeToggle } from '@/components/Layout';
-import { MapPinIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
+import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 export function Login() {
   const [username, setUsername] = useState('');
@@ -45,7 +46,7 @@ export function Login() {
       <div className="flex-grow-1 d-flex align-items-center justify-content-center px-3 pb-5">
         <div className="w-100" style={{ maxWidth: '24rem' }}>
           <div className="text-center mb-4">
-            <span className="vt-brand-mark mb-3" style={{ width: '3rem', height: '3rem' }}><MapPinIcon className="vt-i" /></span>
+            <div className="mb-3 d-flex justify-content-center"><BrandMark size={48} /></div>
             <h1 className="vt-title">was-at</h1>
             <p className="text-body-secondary small mb-0">
               {needsSetup ? 'Welcome! Create your admin account to get started.' : 'Sign in to your account'}

@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '@/components/BrandMark';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -8,7 +9,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { fetchSignupInfo } from '@/lib/client';
 import { ThemeToggle } from '@/components/Layout';
 import { Spinner } from '@/components/Modal';
-import { MapPinIcon, EyeIcon, EyeSlashIcon, LockClosedIcon } from '@heroicons/react/24/outline';
+import { EyeIcon, EyeSlashIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 
 function Shell({ subtitle, children }) {
   return (
@@ -17,7 +18,7 @@ function Shell({ subtitle, children }) {
       <div className="flex-grow-1 d-flex align-items-center justify-content-center px-3 pb-5">
         <div className="w-100" style={{ maxWidth: '24rem' }}>
           <div className="text-center mb-4">
-            <span className="vt-brand-mark mb-3" style={{ width: '3rem', height: '3rem' }}><MapPinIcon className="vt-i" /></span>
+            <div className="mb-3 d-flex justify-content-center"><BrandMark size={48} /></div>
             <h1 className="vt-title">was-at</h1>
             <p className="text-body-secondary small mb-0">{subtitle}</p>
           </div>
