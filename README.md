@@ -4,17 +4,25 @@ Self-hosted visit tracker. Your iPhone logs a visit when you arrive somewhere; t
 
 Next.js 16 · Bootstrap 5 · PostgreSQL
 
-## Run
+## Run with Docker
+
+```bash
+git clone https://github.com/sukar0972/was-at && cd was-at
+cp .env.example .env   # set JWT_SECRET (openssl rand -hex 32)
+docker compose up -d   # http://localhost:3000
+```
+
+Open the site and create the admin account. Data lives in the `db-data` volume. Update with `git pull && docker compose up -d --build`.
+
+## Run without Docker
 
 ```bash
 npm install
-cp .env.example .env   # set DATABASE_URL and JWT_SECRET
-npm run dev            # http://localhost:3000
+cp .env.example .env   # set JWT_SECRET and DATABASE_URL
+npm run dev            # or: npm run build && npm start
 ```
 
-Open the site and create the admin account. Tables are created automatically.
-
-Production: `npm run build && npm start`. On Vercel, import the repo and set `DATABASE_URL` and `JWT_SECRET`.
+On Vercel, import the repo and set `DATABASE_URL` and `JWT_SECRET`. Tables are created automatically.
 
 ## iPhone setup
 
