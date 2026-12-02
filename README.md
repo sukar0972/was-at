@@ -4,6 +4,8 @@ Self-hosted visit tracker. Your iPhone logs a visit when you arrive somewhere; t
 
 Next.js 16 · Bootstrap 5 · PostgreSQL
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsukar0972%2Fwas-at&project-name=was-at&repository-name=was-at&env=JWT_SECRET&envDescription=A+long+random+string+used+to+sign+logins+%28e.g.+openssl+rand+-hex+32%29&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
+
 ## Run with Docker
 
 ```bash
@@ -22,7 +24,7 @@ cp .env.example .env   # set JWT_SECRET and DATABASE_URL
 npm run dev            # or: npm run build && npm start
 ```
 
-On Vercel, import the repo and set `DATABASE_URL` and `JWT_SECRET`. Tables are created automatically.
+**Vercel:** use the button above. It adds a free Neon Postgres database and asks for `JWT_SECRET`. Tables are created automatically.
 
 ## iPhone setup
 
