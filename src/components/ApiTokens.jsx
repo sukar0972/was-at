@@ -1,135 +1,111 @@
+'use client';
+
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchTokens, createToken, deleteToken } from '../api/client';
-import { Key, Copy, Check, Plus, Trash2, AlertCircle } from 'lucide-react';
+import { fetchTokens, createToken, deleteToken } from '@/lib/client';
+import { ConfirmDialog } from './ConfirmDialog';
+import { ShortcutTokenPanel } from './ShortcutSetup';
+import { KeyIcon, ClipboardDocumentIcon, CheckIcon, PlusIcon, TrashIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 export function ApiTokens() {
   const queryClient = useQueryClient();
   const [newToken, setNewToken] = useState(null);
-  const [copiedId, setCopiedId] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const [revokeId, setRevokeId] = useState(null);
 
-  const { data: tokens = [] } = useQuery({
-    queryKey: ['tokens'],
-    queryFn: fetchTokens,
-  });
+  const { data: tokens = [], isLoading } = useQuery({ queryKey: ['tokens'], queryFn: fetchTokens });
 
   const createMut = useMutation({
-    mutationFn: () => createToken('iOS Shortcut'),
-    onSuccess: (data) => {
-      setNewToken(data);
-      queryClient.invalidateQueries({ queryKey: ['tokens'] });
-    },
+    mutationFn: () => createToken('API token'),
+    onSuccess: (data) => { setNewToken(data); queryClient.invalidateQueries({ queryKey: ['tokens'] }); },
   });
-
   const deleteMut = useMutation({
     mutationFn: deleteToken,
     onSuccess: () => {
-      localStorage.removeItem('vt_shortcut_token');
       queryClient.invalidateQueries({ queryKey: ['tokens'] });
+      setRevokeId(null);
     },
   });
 
-  const copyToken = (token) => {
-    navigator.clipboard.writeText(token);
-    setCopiedId('new');
-    setTimeout(() => setCopiedId(null), 2000);
+  const copy = async (key, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
   };
-
-  const copyShortcutUrl = (token) => {
-    const url = `${window.location.origin}/api/visits/hit?token=${token}&name=Gym`;
-    navigator.clipboard.writeText(url);
-    setCopiedId('url');
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  const copyCurl = (token) => {
-    const cmd = `curl "${window.location.origin}/api/visits/hit?token=${token}&name=Gym"`;
-    navigator.clipboard.writeText(cmd);
-    setCopiedId('curl');
-    setTimeout(() => setCopiedId(null), 2000);
-  };
+  const curlFor = (token) => `curl -X POST "${window.location.origin}/api/visits/hit" -H "Authorization: Bearer ${token}" -H "Content-Type: application/json" -d '{"name":"Gym"}'`;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-semibold flex items-center gap-2">
-          <Key size={18} className="text-primary" />
-          API Tokens
-        </h3>
-        <button
-          onClick={() => { setNewToken(null); createMut.mutate(); }}
-          disabled={createMut.isPending}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-primary text-white font-medium hover:bg-primary-dark disabled:opacity-60 transition-colors"
-        >
-          <Plus size={14} />
-          New token
+    <div className="card">
+      <div className="card-header py-3 d-flex align-items-center justify-content-between">
+        <div>
+          <h2 className="h6 mb-0 d-flex align-items-center gap-1"><KeyIcon className="vt-i-sm" />API tokens</h2>
+          <p className="vt-xs text-body-secondary mb-0">Your iOS Shortcut token, plus any tokens for other scripts.</p>
+        </div>
+        <button type="button" onClick={() => { setNewToken(null); createMut.mutate(); }} disabled={createMut.isPending}
+          className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+          <PlusIcon className="vt-i-xs" />New token
         </button>
       </div>
 
-      <p className="text-sm text-muted-light dark:text-muted-dark">
-        Use these tokens in your iOS Shortcuts automation to log visits automatically.
-      </p>
-
       {newToken && (
-        <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 animate-fade-in">
-          <div className="flex items-start gap-2 mb-2">
-            <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-            <div className="text-sm">
-              <strong>Copy this token now.</strong> You will not be able to see it again.
+        <div className="card-body border-bottom">
+          <div className="alert alert-warning mb-0 small">
+            <div className="d-flex gap-2 mb-2">
+              <ExclamationTriangleIcon className="vt-i-sm mt-1" />
+              <div><strong>Copy this token now.</strong> You won&apos;t be able to see it again.</div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 px-3 py-2 rounded-md bg-bg-light dark:bg-bg-dark font-mono text-xs break-all">
-              {newToken.token}
-            </code>
-            <button
-              onClick={() => copyToken(newToken.token)}
-              className="p-2 rounded-md border border-border-light dark:border-border-dark hover:bg-border-light dark:hover:bg-border-dark transition-colors"
-            >
-              {copiedId === 'new' ? <Check size={14} className="text-primary" /> : <Copy size={14} />}
-            </button>
-          </div>
-          <div className="mt-2 flex items-center gap-4">
-            <button
-              onClick={() => copyShortcutUrl(newToken.token)}
-              className="text-xs text-primary font-medium hover:underline"
-            >
-              {copiedId === 'url' ? 'Copied iOS Shortcut URL!' : 'Copy 1-step iOS Shortcut URL'}
-            </button>
-            <button
-              onClick={() => copyCurl(newToken.token)}
-              className="text-xs text-muted-light dark:text-muted-dark hover:underline"
-            >
-              {copiedId === 'curl' ? 'Copied cURL!' : 'Copy cURL'}
+            <div className="input-group input-group-sm mb-2">
+              <code className="form-control vt-token bg-body">{newToken.token}</code>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => copy('token', newToken.token)} aria-label="Copy token">
+                {copied === 'token' ? <CheckIcon className="vt-i-xs text-success" /> : <ClipboardDocumentIcon className="vt-i-xs" />}
+              </button>
+            </div>
+            <button type="button" className="btn btn-sm btn-link p-0 fw-semibold" onClick={() => copy('curl', curlFor(newToken.token))}>
+              {copied === 'curl' ? 'Copied cURL!' : 'Copy example cURL'}
             </button>
           </div>
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="card-body border-bottom">
+        <div className="small fw-semibold mb-2">iOS Shortcut token</div>
+        <ShortcutTokenPanel />
+      </div>
+
+      <ul className="list-group list-group-flush">
+        {isLoading && <li className="list-group-item small text-body-secondary">Loading…</li>}
         {tokens.map(t => (
-          <div key={t.id} className="flex items-center justify-between p-3 rounded-lg border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark">
+          <li key={t.id} className="list-group-item d-flex align-items-center justify-content-between">
             <div>
-              <div className="font-medium text-sm">{t.name}</div>
-              <div className="text-xs text-muted-light dark:text-muted-dark font-mono">
-                {t.last_used_at ? `Last used: ${new Date(t.last_used_at).toLocaleDateString()}` : 'Never used'}
+              <div className="fw-medium">{t.name} {t.kind === 'shortcut' && <span className="badge text-bg-light border fw-medium ms-1">Shortcut</span>}</div>
+              <div className="vt-xs text-body-secondary">
+                Created {new Date(t.created_at).toLocaleDateString()} · {t.last_used_at ? `last used ${new Date(t.last_used_at).toLocaleDateString()}` : 'never used'}
               </div>
             </div>
-            <button
-              onClick={() => deleteMut.mutate(t.id)}
-              className="p-1.5 rounded-md hover:bg-rose-500/10 text-muted-light dark:text-muted-dark hover:text-rose-500 transition-colors"
-              title="Revoke token"
-            >
-              <Trash2 size={14} />
+            <button type="button" onClick={() => setRevokeId(t.id)} className="btn btn-sm btn-link text-danger p-1" aria-label={`Revoke ${t.name}`}>
+              <TrashIcon className="vt-i-sm" />
             </button>
-          </div>
+          </li>
         ))}
-        {tokens.length === 0 && (
-          <div className="text-center py-6 text-sm text-muted-light dark:text-muted-dark">
-            No tokens yet. Create one to use with iOS Shortcuts.
-          </div>
+        {!isLoading && tokens.length === 0 && (
+          <li className="list-group-item text-center small text-body-secondary py-4">No tokens yet.</li>
         )}
-      </div>
+      </ul>
+
+      {revokeId && (
+        <ConfirmDialog
+          title="Revoke token"
+          message="Any Shortcut using this token will stop logging visits."
+          isDestructive
+          confirmLabel="Revoke"
+          onConfirm={() => deleteMut.mutate(revokeId)}
+          onCancel={() => setRevokeId(null)}
+        />
+      )}
     </div>
   );
 }

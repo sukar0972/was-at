@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { query, pool } from './db.js';
+import { query, pool } from '../src/lib/server/db.js';
 
 const command = process.argv[2];
 

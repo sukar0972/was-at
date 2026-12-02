@@ -1,7 +1,7 @@
 node_modules/
-server/node_modules/
-dist/
+.next/
+next-env.d.ts
 .env
 *.log
 .DS_Store
-.vite/
+.vercel
